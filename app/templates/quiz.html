@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ language.name }} Assessment</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: #252d49;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 35px 20px;
+        }
+
+        .quiz-wrapper {
+            width: 100%;
+            max-width: 960px;
+            margin: auto;
+        }
+
+        /* MAIN QUESTION CARD */
+
+        .quiz-card {
+            background: #181c2f;
+            border-radius: 23px;
+            padding: 34px 65px 38px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        /* QUESTION HEADER */
+
+        .question-header {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.22);
+            margin-bottom: 20px;
+        }
+
+        .question-heading {
+            font-size: 30px;
+            font-weight: 700;
+            color: #e9e9f0;
+        }
+
+        .question-total {
+            font-size: 20px;
+            color: #aaaec0;
+            font-weight: 500;
+        }
+
+        /* LANGUAGE */
+
+        .language-name {
+            display: inline-block;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #b9a1ff;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* QUESTION TEXT */
+
+        .question-text {
+            font-size: 25px;
+            font-weight: 700;
+            line-height: 1.55;
+            color: #f3f3f8;
+            margin-bottom: 28px;
+            overflow-wrap: anywhere;
+        }
+
+        /* OPTIONS GRID */
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 28px;
+            margin-top: 32px;
+        }
+
+        .option {
+            min-height: 59px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border: 2px solid #448e89;
+            border-radius: 35px;
+            background: transparent;
+            color: #d5d5e2;
+            cursor: pointer;
+            transition: 0.2s ease;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .option:hover {
+            background: rgba(69, 160, 151, 0.12);
+            border-color: #68c6b8;
+        }
+
+        .option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .option-text {
+            flex: 1;
+        }
+
+        /* CHECK CIRCLE */
+
+        .check-circle {
+            width: 31px;
+            height: 31px;
+            min-width: 31px;
+            border: 2px solid #b8c0cb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #c9d0da;
+            transition: 0.2s;
+        }
+
+        /* SELECTED OPTION */
+
+        .option:has(input:checked) {
+            border-color: #a04fe0;
+            background: rgba(160, 79, 224, 0.14);
+            color: #ffffff;
+        }
+
+        .option:has(input:checked) .check-circle {
+            border-color: #c27af0;
+            background: #a04fe0;
+            color: white;
+        }
+
+        /* CORRECT OPTION */
+
+        .option.correct {
+            border-color: #26c46b;
+            background: rgba(38, 196, 107, 0.14);
+            color: #b7ffd0;
+            cursor: default;
+        }
+
+        .option.correct .check-circle {
+            border-color: #26c46b;
+            background: #26c46b;
+            color: white;
+        }
+
+        /* INCORRECT OPTION */
+
+        .option.incorrect {
+            border-color: #ef5353;
+            background: rgba(239, 83, 83, 0.13);
+            color: #ffc2c2;
+            cursor: default;
+        }
+
+        .option.incorrect .check-circle {
+            border-color: #ef5353;
+            background: #ef5353;
+            color: white;
+        }
+
+        .option.disabled {
+            cursor: default;
+            opacity: 0.9;
+        }
+
+        /* SUBMIT BUTTON */
+
+        .submit-area {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            border: none;
+            border-radius: 30px;
+            padding: 12px 27px;
+            background: #45a900;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #369000;
+            transform: translateY(-2px);
+        }
+
+        /* FEEDBACK */
+
+        .feedback {
+            margin-top: 25px;
+            padding: 17px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .feedback.success {
+            background: rgba(38, 196, 107, 0.13);
+            border: 1px solid #26c46b;
+            color: #b7ffd0;
+        }
+
+        .feedback.error {
+            background: rgba(239, 83, 83, 0.13);
+            border: 1px solid #ef5353;
+            color: #ffc2c2;
+        }
+
+        .feedback strong {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        /* NEXT BUTTON */
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            margin-top: 28px;
+        }
+
+        .next-btn,
+        .finish-btn {
+            border: none;
+            border-radius: 30px;
+            padding: 13px 30px;
+            background: #45a900;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .next-btn:hover,
+        .finish-btn:hover {
+            background: #369000;
+            transform: translateY(-2px);
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 25px 10px 0;
+            color: #b0b5c8;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 700px) {
+
+            body {
+                padding: 20px 12px;
+            }
+
+            .quiz-card {
+                padding: 25px 20px;
+                border-radius: 17px;
+            }
+
+            .question-heading {
+                font-size: 24px;
+            }
+
+            .question-total {
+                font-size: 17px;
+            }
+
+            .question-text {
+                font-size: 20px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+                margin-top: 24px;
+            }
+
+            .option {
+                min-height: 55px;
+                padding: 11px 14px;
+                font-size: 13px;
+            }
+
+            .check-circle {
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+            }
+
+        }
+
+        @media (max-width: 380px) {
+
+            .quiz-card {
+                padding: 22px 15px;
+            }
+
+            .question-heading {
+                font-size: 21px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<main class="quiz-wrapper">
+
+    <section class="quiz-card">
+
+        <!-- QUESTION NUMBER -->
+
+        <div class="question-header">
+
+            <span class="question-heading">
+                Question {{ question_number }}
+            </span>
+
+            <span class="question-total">
+                /{{ total_questions }}
+            </span>
+
+        </div>
+
+
+        <!-- LANGUAGE NAME -->
+
+        <div class="language-name">
+            {{ language.name }} Assessment
+        </div>
+
+
+        <!-- QUESTION -->
+
+        <h2 class="question-text">
+            {{ question.question_text }}
+        </h2>
+
+
+        <!-- ANSWER OPTIONS -->
+
+        <form method="POST" id="answerForm">
+
+            <input type="hidden" name="action" value="answer">
+
+            {% set options = [
+                ("A", question.option_a),
+                ("B", question.option_b),
+                ("C", question.option_c),
+                ("D", question.option_d)
+            ] %}
+
+
+            <div class="options-grid">
+
+                {% for letter, option_text in options %}
+
+                    <label class="option
+
+                        {% if answered and feedback %}
+
+                            {% if letter == feedback.correct_answer %}
+                                correct
+
+                            {% elif letter == feedback.selected_answer and not feedback.is_correct %}
+                                incorrect
+
+                            {% endif %}
+
+                        {% endif %}
+
+                        {% if answered %}disabled{% endif %}
+                    ">
+
+                        <input
+                            type="radio"
+                            name="answer"
+                            value="{{ letter }}"
+                            {% if answered %}disabled{% endif %}
+                            required
+                        >
+
+                        <span class="option-text">
+                            {{ letter }}. {{ option_text }}
+                        </span>
+
+                        <span class="check-circle">
+                            {% if answered and feedback and letter == feedback.correct_answer %}
+                                ✓
+                            {% elif answered and feedback and letter == feedback.selected_answer %}
+                                ✕
+                            {% else %}
+                                ✓
+                            {% endif %}
+                        </span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- SUBMIT ANSWER -->
+
+            {% if not answered %}
+
+                <div class="submit-area">
+
+                    <button type="submit" class="submit-btn">
+                        Submit Answer
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        </form>
+
+
+        <!-- ANSWER FEEDBACK -->
+
+        {% if answered and feedback %}
+
+            {% if feedback.is_correct %}
+
+                <div class="feedback success">
+
+                    <strong>✓ Correct Answer!</strong>
+
+                    Excellent! Your answer is correct.
+
+                </div>
+
+            {% else %}
+
+                <div class="feedback error">
+
+                    <strong>✕ Incorrect Answer!</strong>
+
+                    Your selected answer:
+
+                    {{ feedback.selected_answer }}.
+                    {{ feedback.selected_text }}
+
+                    <br><br>
+
+                    <strong>
+                        Correct Answer:
+
+                        {{ feedback.correct_answer }}.
+                        {{ feedback.correct_text }}
+                    </strong>
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+
+        <!-- NEXT OR FINISH -->
+
+        {% if answered %}
+
+            <div class="navigation">
+
+                {% if question_number < total_questions %}
+
+                    <form method="POST">
+
+                        <input type="hidden" name="action" value="next">
+
+                        <button type="submit" class="next-btn">
+                            Next Question →
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <form method="POST">
+
+                        <input type="hidden" name="action" value="finish">
+
+                        <button type="submit" class="finish-btn">
+                            Finish Assessment →
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+
+<footer>
+    Programming Skills Assessment Platform © 2026
+</footer>
+
+
+</body>
+
+</html>
+

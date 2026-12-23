@@ -1,0 +1,516 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Part 1 Result | {{ language.name }}</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #171832, #24204d, #40216b);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(20, 22, 51, 0.95);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 20px 7%;
+        }
+
+        .header-inner {
+            max-width: 1050px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header h2 {
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        header h2 span {
+            color: #b69aff;
+        }
+
+        .header-tag {
+            border: 1px solid rgba(190,165,255,0.4);
+            background: rgba(145,100,230,0.15);
+            color: #d8caff;
+            padding: 9px 15px;
+            border-radius: 25px;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .result-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-label {
+            display: inline-block;
+            background: rgba(157,119,255,0.17);
+            color: #cbb8ff;
+            padding: 9px 17px;
+            border-radius: 25px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        .result-heading h1 {
+            font-size: clamp(27px, 4vw, 38px);
+            margin-bottom: 10px;
+        }
+
+        .result-heading h1 span {
+            color: #b69aff;
+        }
+
+        .result-heading p {
+            color: #b8b8d2;
+            font-size: 14px;
+        }
+
+        /* SCORE PANEL */
+
+        .score-panel {
+            background: linear-gradient(120deg, #30265f, #50318a);
+            border: 1px solid rgba(190,170,255,0.25);
+            border-radius: 22px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+        }
+
+        .score-circle {
+            width: 145px;
+            height: 145px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #a98aff {{ percentage }}%,
+                rgba(255,255,255,0.13) 0
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-inner {
+            width: 119px;
+            height: 119px;
+            border-radius: 50%;
+            background: #30265f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-inner h2 {
+            font-size: 31px;
+            font-weight: 800;
+        }
+
+        .score-inner span {
+            color: #c5b7ed;
+            font-size: 11px;
+        }
+
+        .score-panel h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .score-panel p {
+            color: #d0c8e9;
+            font-size: 14px;
+        }
+
+        /* STAT CARDS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 23px 12px;
+            text-align: center;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .stat-card p {
+            color: #c1bdd8;
+            font-size: 12px;
+        }
+
+        .correct h2 {
+            color: #55dda9;
+        }
+
+        .incorrect h2 {
+            color: #ff8eaa;
+        }
+
+        .total h2 {
+            color: #c1a5ff;
+        }
+
+        /* REVIEW SECTION */
+
+        .review-section {
+            margin-top: 30px;
+        }
+
+        .review-heading {
+            margin-bottom: 20px;
+        }
+
+        .review-heading h2 {
+            font-size: 23px;
+            margin-bottom: 7px;
+        }
+
+        .review-heading p {
+            color: #b8b8d2;
+            font-size: 13px;
+        }
+
+        .wrong-card {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,130,160,0.22);
+            border-left: 4px solid #ed7898;
+            border-radius: 13px;
+            padding: 20px;
+            margin-bottom: 13px;
+        }
+
+        .wrong-card h3 {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .answer-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .answer-box {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .your-answer {
+            background: rgba(235,91,124,0.12);
+            border: 1px solid rgba(235,91,124,0.2);
+            color: #ffb4c5;
+        }
+
+        .correct-answer {
+            background: rgba(42,190,135,0.12);
+            border: 1px solid rgba(42,190,135,0.2);
+            color: #8aebc4;
+        }
+
+        .answer-box strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .no-errors {
+            background: rgba(42,190,135,0.12);
+            border: 1px solid rgba(42,190,135,0.25);
+            color: #8aebc4;
+            border-radius: 13px;
+            padding: 22px;
+            text-align: center;
+        }
+
+        /* ACTION BUTTONS */
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 13px;
+            margin: 35px 0 20px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 14px 23px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.25s;
+            text-align: center;
+        }
+
+        .review-btn {
+            background: linear-gradient(110deg, #7051e8, #a04ce0);
+            color: white;
+        }
+
+        .continue-btn {
+            background: #ffffff;
+            color: #39266f;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #aaa8c7;
+            font-size: 12px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            margin-top: 45px;
+        }
+
+        @media (max-width: 600px) {
+
+            header {
+                padding: 17px 15px;
+            }
+
+            header h2 {
+                font-size: 14px;
+            }
+
+            .header-tag {
+                font-size: 9px;
+                padding: 8px 10px;
+            }
+
+            .container {
+                margin: 30px auto;
+                padding: 0 13px;
+            }
+
+            .score-panel {
+                padding: 24px 15px;
+            }
+
+            .stats-grid {
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 17px 6px;
+            }
+
+            .stat-card h2 {
+                font-size: 21px;
+            }
+
+            .stat-card p {
+                font-size: 10px;
+            }
+
+            .wrong-card {
+                padding: 15px;
+            }
+
+            .answer-box {
+                min-width: 100%;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+
+        <h2>Programming <span>Skills</span> Assessment</h2>
+
+        <div class="header-tag">
+            PART 1 RESULT
+        </div>
+
+    </div>
+</header>
+
+
+<main class="container">
+
+    <section class="result-heading">
+
+        <div class="result-label">
+            FIRST 50 QUESTIONS COMPLETED
+        </div>
+
+        <h1>Your <span>Assessment Result</span></h1>
+
+        <p>{{ language.name }} Programming Assessment</p>
+
+    </section>
+
+
+    <section class="score-panel">
+
+        <div class="score-circle">
+
+            <div class="score-inner">
+                <h2>{{ percentage|round|int }}%</h2>
+                <span>Your Score</span>
+            </div>
+
+        </div>
+
+        <h3>{{ score }} / {{ total }}</h3>
+
+        <p>You've completed the first part of your assessment.</p>
+
+    </section>
+
+
+    <section class="stats-grid">
+
+        <div class="stat-card total">
+            <h2>{{ total }}</h2>
+            <p>Total Questions</p>
+        </div>
+
+        <div class="stat-card correct">
+            <h2>{{ score }}</h2>
+            <p>Correct Answers</p>
+        </div>
+
+        <div class="stat-card incorrect">
+            <h2>{{ total - score }}</h2>
+            <p>Incorrect Answers</p>
+        </div>
+
+    </section>
+
+
+    <section class="review-section">
+
+        <div class="review-heading">
+            <h2>Incorrect Answers Review</h2>
+            <p>Check your answers and learn from your mistakes.</p>
+        </div>
+
+
+        {% if wrong_answers %}
+
+            {% for item in wrong_answers %}
+
+                <div class="wrong-card">
+
+                    <h3>
+                        Question {{ loop.index }}:
+                        {{ item.question }}
+                    </h3>
+
+                    <div class="answer-row">
+
+                        <div class="answer-box your-answer">
+                            <strong>Your Answer</strong>
+                            {{ item.selected_answer }}
+                        </div>
+
+                        <div class="answer-box correct-answer">
+                            <strong>Correct Answer</strong>
+                            {{ item.correct_answer }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-errors">
+                Excellent! You answered all 50 questions correctly.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <div class="action-buttons">
+
+        <a href="{{ url_for('main.take_quiz', slug=language.slug, part=1, review=1) }}"
+           class="action-btn review-btn">
+            ← Review / Correct Answers
+        </a>
+
+        <a href="{{ url_for('main.take_quiz', slug=language.slug, part=2) }}"
+           class="action-btn continue-btn">
+            Continue to Next 50 →
+        </a>
+
+    </div>
+
+</main>
+
+
+<footer>
+    Programming Skills Assessment Platform © 2026
+    <br><br>
+    Learn · Practice · Achieve
+</footer>
+
+</body>
+</html>

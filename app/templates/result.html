@@ -1,0 +1,565 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz Results | Programming Skills</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(112, 64, 210, 0.18), transparent 35%),
+                radial-gradient(circle at 90% 80%, rgba(91, 48, 180, 0.15), transparent 35%),
+                #090d1b;
+            color: #f4f2ff;
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+
+        header {
+            background: rgba(15, 20, 39, 0.9);
+            border-bottom: 1px solid rgba(145, 113, 255, 0.15);
+            padding: 22px 7%;
+        }
+
+        .navbar {
+            max-width: 1100px;
+            margin: auto;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar span {
+            color: #a78bfa;
+        }
+
+        /* MAIN */
+
+        main {
+            max-width: 950px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        /* RESULT CARD */
+
+        .result-card {
+            background: linear-gradient(
+                145deg,
+                rgba(25, 31, 57, 0.98),
+                rgba(17, 22, 43, 0.98)
+            );
+            border: 1px solid rgba(157, 125, 255, 0.2);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .status-icon {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 22px;
+            font-size: 36px;
+            font-weight: 800;
+        }
+
+        .passed-icon {
+            background: rgba(34, 197, 94, 0.13);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .failed-icon {
+            background: rgba(248, 113, 113, 0.12);
+            color: #fb8585;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .eyebrow {
+            color: #a78bfa;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            margin-bottom: 13px;
+        }
+
+        h1 {
+            font-size: clamp(29px, 5vw, 40px);
+            color: #ffffff;
+            margin-bottom: 13px;
+        }
+
+        .subtitle {
+            color: #a5abc2;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .student-name {
+            color: #c4b5fd;
+        }
+
+        .language-name {
+            color: #ddd6fe;
+            font-weight: 700;
+        }
+
+        /* SCORE PANEL */
+
+        .score-panel {
+            background: linear-gradient(
+                120deg,
+                #34206f,
+                #6237b9,
+                #7945d4
+            );
+            border: 1px solid rgba(196, 181, 253, 0.2);
+            color: white;
+            border-radius: 20px;
+            padding: 32px 20px;
+            margin: 32px 0;
+            box-shadow: 0 12px 35px rgba(100, 60, 190, 0.2);
+        }
+
+        .score-number {
+            font-size: 54px;
+            font-weight: 800;
+            margin-bottom: 7px;
+            letter-spacing: -2px;
+        }
+
+        .score-label {
+            font-size: 13px;
+            color: #e6ddff;
+        }
+
+        /* STATISTICS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .stat-box {
+            background: rgba(35, 41, 69, 0.75);
+            border: 1px solid rgba(157, 125, 255, 0.13);
+            padding: 22px 10px;
+            border-radius: 15px;
+            transition: 0.25s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-4px);
+            border-color: rgba(167, 139, 250, 0.5);
+        }
+
+        .stat-box h3 {
+            font-size: 27px;
+            color: #c4b5fd;
+            margin-bottom: 8px;
+        }
+
+        .stat-box p {
+            font-size: 11px;
+            color: #a5abc2;
+        }
+
+        /* RESULT DETAILS */
+
+        .result-details {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .detail-tag {
+            background: rgba(167, 139, 250, 0.1);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            color: #c4b5fd;
+            border-radius: 30px;
+            padding: 9px 16px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* BUTTONS */
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 13px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            border: none;
+            border-radius: 11px;
+            padding: 15px 25px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            transition: 0.25s;
+        }
+
+        .home-btn {
+            background: linear-gradient(
+                110deg,
+                #7045c7,
+                #9457e8
+            );
+            color: white;
+            box-shadow: 0 7px 20px rgba(112, 69, 199, 0.2);
+        }
+
+        .home-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(112, 69, 199, 0.35);
+        }
+
+        /* ANSWER REVIEW */
+
+        .review-section {
+            margin-top: 28px;
+            background: rgba(19, 25, 47, 0.95);
+            border: 1px solid rgba(157, 125, 255, 0.17);
+            border-radius: 22px;
+            padding: 30px;
+        }
+
+        .review-section h2 {
+            font-size: 21px;
+            color: #ffffff;
+            margin-bottom: 9px;
+        }
+
+        .review-description {
+            font-size: 13px;
+            color: #929ab4;
+            margin-bottom: 23px;
+            line-height: 1.7;
+        }
+
+        .wrong-card {
+            background: rgba(47, 29, 47, 0.5);
+            border: 1px solid rgba(248, 113, 113, 0.17);
+            border-left: 4px solid #ef7777;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .wrong-card h3 {
+            font-size: 14px;
+            color: #f3eaff;
+            line-height: 1.8;
+            margin-bottom: 13px;
+        }
+
+        .answer-line {
+            font-size: 12px;
+            margin-top: 9px;
+            color: #a5abc2;
+            line-height: 1.7;
+        }
+
+        .selected-answer {
+            color: #fb8585;
+            font-weight: 700;
+        }
+
+        .correct-answer {
+            color: #4ade80;
+            font-weight: 700;
+        }
+
+        .no-wrong {
+            padding: 22px;
+            background: rgba(34, 197, 94, 0.09);
+            border: 1px solid rgba(74, 222, 128, 0.2);
+            border-radius: 13px;
+            color: #4ade80;
+            font-weight: 600;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #717b99;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 600px) {
+
+            header {
+                padding: 19px;
+            }
+
+            main {
+                margin: 25px auto;
+                padding: 0 13px;
+            }
+
+            .result-card {
+                padding: 27px 16px;
+            }
+
+            .stats-grid {
+                gap: 8px;
+            }
+
+            .stat-box {
+                padding: 17px 5px;
+            }
+
+            .stat-box h3 {
+                font-size: 21px;
+            }
+
+            .stat-box p {
+                font-size: 10px;
+            }
+
+            .score-number {
+                font-size: 44px;
+            }
+
+            .review-section {
+                padding: 22px 15px;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+    <div class="navbar">
+        Programming <span>Skills</span> Assessment
+    </div>
+</header>
+
+
+<main>
+
+    <section class="result-card">
+
+        {% if passed %}
+
+            <div class="status-icon passed-icon">✓</div>
+
+            <div class="eyebrow">ASSESSMENT COMPLETED</div>
+
+            <h1>Congratulations!</h1>
+
+            <p class="subtitle">
+                Excellent work,
+                <strong class="student-name">{{ student_name }}</strong>!
+                You have successfully passed the
+                <strong class="language-name">{{ language.name }}</strong>
+                assessment.
+            </p>
+
+        {% else %}
+
+            <div class="status-icon failed-icon">!</div>
+
+            <div class="eyebrow">ASSESSMENT COMPLETED</div>
+
+            <h1>Keep Practicing!</h1>
+
+            <p class="subtitle">
+                Thank you,
+                <strong class="student-name">{{ student_name }}</strong>.
+                Keep learning and improving your
+                <strong class="language-name">{{ language.name }}</strong>
+                programming skills.
+            </p>
+
+        {% endif %}
+
+
+        <!-- SCORE -->
+
+        <div class="score-panel">
+
+            <div class="score-number">
+                {{ percentage }}%
+            </div>
+
+            <div class="score-label">
+                Your Overall Assessment Score
+            </div>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+
+        <div class="stats-grid">
+
+            <div class="stat-box">
+                <h3>{{ score }}/{{ total }}</h3>
+                <p>Total Score</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>{{ score }}</h3>
+                <p>Correct Answers</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>{{ total - score }}</h3>
+                <p>Incorrect Answers</p>
+            </div>
+
+        </div>
+
+
+        <!-- RESULT DETAILS -->
+
+        <div class="result-details">
+
+            <span class="detail-tag">
+                {{ language.name }}
+            </span>
+
+            <span class="detail-tag">
+                {{ total }} Questions
+            </span>
+
+            {% if passed %}
+
+                <span class="detail-tag">
+                    Passed
+                </span>
+
+            {% else %}
+
+                <span class="detail-tag">
+                    Keep Practicing
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <p class="subtitle">
+            Passing requirement: <strong>70%</strong>
+        </p>
+
+
+        <!-- ACTION BUTTON -->
+
+        <div class="actions">
+
+            <a href="{{ url_for('main.home') }}" class="btn home-btn">
+                Back to Home
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ANSWER REVIEW -->
+
+    <section class="review-section">
+
+        <h2>Answer Review</h2>
+
+        <p class="review-description">
+            Review your incorrect answers and learn from your mistakes.
+        </p>
+
+
+        {% if wrong_answers %}
+
+            {% for item in wrong_answers %}
+
+                <div class="wrong-card">
+
+                    <h3>
+                        Question {{ loop.index }}:
+                        {{ item.question }}
+                    </h3>
+
+                    <div class="answer-line">
+                        Your Answer:
+                        <span class="selected-answer">
+                            {{ item.selected or "Not Answered" }}
+                        </span>
+                    </div>
+
+                    <div class="answer-line">
+                        Correct Answer:
+                        <span class="correct-answer">
+                            {{ item.correct }}
+                        </span>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-wrong">
+                Excellent! All questions were answered correctly.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+
+<footer>
+    Programming Skills Assessment Platform © 2026
+</footer>
+
+</body>
+</html>
+
